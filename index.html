@@ -16,7 +16,7 @@
 <style>
   html, body { margin: 0; height: 100%; background: #0b2350; overflow: hidden; }
   iframe { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; border: 0; display: block; }
-  /* Layar pembuka REV5: biru polos + logo dengan ukuran dan posisi sama dengan layar bawaan Android (diukur dari rekaman Oppo) */
+  /* Layar pembuka REV5 (REV6: + simpan sesi & pasang aplikasi): biru polos + logo dengan ukuran dan posisi sama dengan layar bawaan Android (diukur dari rekaman Oppo) */
   #buka { position: fixed; inset: 0; z-index: 5; overflow: hidden; background: #0b2350; transition: opacity .45s ease; }
   #buka.selesai { opacity: 0; pointer-events: none; }
   #buka .im { position: absolute; left: 50%; width: 112.6vw; aspect-ratio: 720 / 1554; top: calc(112.6vw * -0.3189);
@@ -30,11 +30,20 @@
   #buka .tt i:nth-child(2) { animation-delay: .2s; } #buka .tt i:nth-child(3) { animation-delay: .4s; }
   @keyframes muncul { to { opacity: 1; } }
   @keyframes kedip { 0%, 100% { opacity: .25; } 40% { opacity: 1; } }
+  /* REV6: panduan pasang aplikasi */
+  #pasang { position: fixed; inset: 0; z-index: 9; background: rgba(4,14,36,.55); display: none; align-items: flex-end; justify-content: center; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #pasang.on { display: flex; }
+  #pasang .kt { width: 100%; max-width: 480px; background: #fff; border-radius: 20px 20px 0 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); box-sizing: border-box; color: #17283d; }
+  #pasang h3 { margin: 0 0 4px; color: #0b2350; font-size: 18px; }
+  #pasang p { margin: 0 0 12px; color: #6b7c99; font-size: 13px; }
+  #pasang ol { margin: 0 0 16px; padding-left: 20px; font-size: 14.5px; line-height: 1.7; }
+  #pasang button { width: 100%; border: 0; border-radius: 12px; padding: 12px; font-size: 15px; font-weight: 700; color: #fff; background: #0b2350; }
 </style>
 </head>
 <body>
-<!-- Pembungkus My Essence REV5: hanya memuat aplikasi web resmi. Tidak ada kode atau data aplikasi di sini. -->
+<!-- Pembungkus My Essence REV6: hanya memuat aplikasi web resmi. Tidak ada kode atau data aplikasi di sini. -->
 <div id="buka"><img class="lg" src="logo.webp" alt="My Essence"><div class="tt"><i></i><i></i><i></i></div></div>
+<div id="pasang"><div class="kt"><h3>Pasang My Essence</h3><p>Aplikasi akan muncul sebagai ikon di layar utama HP Anda.</p><ol id="pasangLangkah"></ol><button type="button" id="pasangTutup">Mengerti</button></div></div>
 <iframe id="app" title="My Essence" allow="clipboard-write"></iframe>
 <script>
   (function () {
@@ -45,6 +54,42 @@
     app.addEventListener('load', function () { if (app.getAttribute('src')) tutup(); });
     setTimeout(tutup, 25000);
     app.src = 'https://script.google.com/macros/s/AKfycby1K6lIqDYsF1k1u6Fh74QAo01BfP1x8Xbo5RRnevdpL30G9DT1R8FoouUBVjyRo15Z/exec';
+  })();
+  /* REV6: jembatan dengan aplikasi (sesi login tersimpan di HP + tombol Pasang Aplikasi). Hanya menyimpan token sesi, tanpa data aplikasi. */
+  (function () {
+    var app = document.getElementById('app'), tunda = null, sumber = null, asal = '*';
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    function standalone() { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; }
+    function baca(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+    function kirim(m) { if (!sumber) return; m.me20 = 1; try { sumber.postMessage(m, asal); } catch (e) {} }
+    function info() { var u = null; try { u = JSON.parse(baca('me20_user') || 'null'); } catch (e) {} kirim({ t: 'info', token: baca('me20_token'), user: u, standalone: standalone(), ios: ios, bisaPasang: !!tunda }); }
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); tunda = e; info(); });
+    window.addEventListener('appinstalled', function () { tunda = null; kirim({ t: 'terpasang' }); });
+    var lb = document.getElementById('pasang');
+    document.getElementById('pasangTutup').onclick = function () { lb.classList.remove('on'); };
+    lb.addEventListener('click', function (e) { if (e.target === lb) lb.classList.remove('on'); });
+    function panduan() {
+      document.getElementById('pasangLangkah').innerHTML = ios
+        ? '<li>Buka halaman ini di <b>Safari</b>.</li><li>Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas).</li><li>Pilih <b>Tambah ke Layar Utama</b>, lalu ketuk <b>Tambah</b>.</li>'
+        : '<li>Ketuk menu <b>⋮</b> di pojok kanan atas Chrome.</li><li>Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</li><li>Ketuk <b>Instal</b> / <b>Tambahkan</b>.</li>';
+      lb.classList.add('on');
+    }
+    window.addEventListener('message', function (e) {
+      if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin) || !e.data || !e.data.me20) return;
+      sumber = e.source; asal = e.origin;
+      var d = e.data;
+      if (d.t === 'halo') info();
+      if (d.t === 'simpan') {
+        try {
+          if (d.token) { localStorage.setItem('me20_token', d.token); localStorage.setItem('me20_user', JSON.stringify(d.user || null)); }
+          else { localStorage.removeItem('me20_token'); localStorage.removeItem('me20_user'); }
+        } catch (x) {}
+      }
+      if (d.t === 'pasang') {
+        if (tunda) { tunda.prompt(); tunda.userChoice.then(function (r) { if (r && r.outcome === 'accepted') kirim({ t: 'terpasang' }); tunda = null; }); }
+        else panduan();
+      }
+    });
   })();
 </script>
 </body>
