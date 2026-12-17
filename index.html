@@ -16,7 +16,7 @@
 <style>
   html, body { margin: 0; height: 100%; background: #0b2350; overflow: hidden; }
   iframe { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; border: 0; display: block; }
-  /* Layar pembuka REV3: biru polos (sama dengan layar bawaan Android) + logo di tengah layar */
+  /* Layar pembuka REV4: biru polos + logo dengan ukuran dan posisi sama dengan layar bawaan Android (diukur dari rekaman Oppo) */
   #buka { position: fixed; inset: 0; z-index: 5; overflow: hidden; background: #0b2350; transition: opacity .45s ease; }
   #buka.selesai { opacity: 0; pointer-events: none; }
   #buka .im { position: absolute; left: 50%; width: 112.6vw; aspect-ratio: 720 / 1554; top: calc(112.6vw * -0.3189);
@@ -24,16 +24,16 @@
   #buka .ov { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,22,61,.82) 0%, rgba(8,35,90,.55) 26%,
     rgba(8,35,90,.05) 48%, rgba(8,35,90,.10) 70%, rgba(6,22,61,.45) 100%); }
   #buka .bw { position: absolute; left: 0; right: 0; bottom: 0; height: calc(110 * var(--k)); background: linear-gradient(0deg, rgba(4,16,46,.55) 0%, rgba(4,16,46,.22) 50%, rgba(4,16,46,0) 100%); }
-  #buka .lg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -75%); width: calc(230 * var(--k));
-    filter: drop-shadow(0 2px 6px rgba(0,10,40,.55)); }
-  #buka .tt { position: absolute; left: 0; right: 0; top: calc(50% + 30 * var(--k)); text-align: center; display: flex; justify-content: center; gap: calc(7 * var(--k)); }
+  #buka .lg { position: absolute; left: 50%; top: calc(50% - 3.96vw); transform: translate(-50%, -50%); width: 46.8vw; height: auto; display: block; }
+  #buka .tt { position: absolute; left: 0; right: 0; top: calc(50% + 9.4vw); opacity: 0; animation: muncul .3s .35s forwards; text-align: center; display: flex; justify-content: center; gap: calc(7 * var(--k)); }
   #buka .tt i { width: calc(8 * var(--k)); height: calc(8 * var(--k)); border-radius: 50%; background: #fbe08f; opacity: .35; animation: kedip 1.2s infinite; }
   #buka .tt i:nth-child(2) { animation-delay: .2s; } #buka .tt i:nth-child(3) { animation-delay: .4s; }
+  @keyframes muncul { to { opacity: 1; } }
   @keyframes kedip { 0%, 100% { opacity: .25; } 40% { opacity: 1; } }
 </style>
 </head>
 <body>
-<!-- Pembungkus My Essence REV3: hanya memuat aplikasi web resmi. Tidak ada kode atau data aplikasi di sini. -->
+<!-- Pembungkus My Essence REV4: hanya memuat aplikasi web resmi. Tidak ada kode atau data aplikasi di sini. -->
 <div id="buka"><img class="lg" src="logo.webp" alt="My Essence"><div class="tt"><i></i><i></i><i></i></div></div>
 <iframe id="app" title="My Essence" allow="clipboard-write"></iframe>
 <script>
