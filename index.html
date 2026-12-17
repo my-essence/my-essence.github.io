@@ -12,12 +12,11 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preload" as="image" href="gerbang.webp">
 <link rel="preload" as="image" href="logo.webp">
 <style>
   html, body { margin: 0; height: 100%; background: #0b2350; overflow: hidden; }
   iframe { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; border: 0; display: block; }
-  /* Layar pembuka: latar gerbang (sama dengan halaman login) + logo di tengah layar */
+  /* Layar pembuka REV3: biru polos (sama dengan layar bawaan Android) + logo di tengah layar */
   #buka { position: fixed; inset: 0; z-index: 5; overflow: hidden; background: #0b2350; transition: opacity .45s ease; }
   #buka.selesai { opacity: 0; pointer-events: none; }
   #buka .im { position: absolute; left: 50%; width: 112.6vw; aspect-ratio: 720 / 1554; top: calc(112.6vw * -0.3189);
@@ -34,8 +33,8 @@
 </style>
 </head>
 <body>
-<!-- Pembungkus My Essence REV2: hanya memuat aplikasi web resmi. Tidak ada kode atau data aplikasi di sini. -->
-<div id="buka"><div class="im"></div><div class="ov"></div><div class="bw"></div><img class="lg" src="logo.webp" alt="My Essence"><div class="tt"><i></i><i></i><i></i></div></div>
+<!-- Pembungkus My Essence REV3: hanya memuat aplikasi web resmi. Tidak ada kode atau data aplikasi di sini. -->
+<div id="buka"><img class="lg" src="logo.webp" alt="My Essence"><div class="tt"><i></i><i></i><i></i></div></div>
 <iframe id="app" title="My Essence" allow="clipboard-write"></iframe>
 <script>
   (function () {
