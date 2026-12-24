@@ -37,6 +37,12 @@
   /* REV6: panduan pasang aplikasi */
   #pasang { position: fixed; inset: 0; z-index: 9; background: rgba(4,14,36,.55); display: none; align-items: flex-end; justify-content: center; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   #pasang.on { display: flex; }
+  #gagal { position: fixed; inset: 0; z-index: 8; background: #0b2350; display: none; align-items: center; justify-content: center; padding: 20px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #gagal.on { display: flex; }
+  #gagal .kt { max-width: 420px; background: #fff; border-radius: 18px; padding: 22px 20px; }
+  #gagal h3 { margin: 0 0 8px; color: #0b2350; font-size: 19px; }
+  #gagal p { margin: 0 0 16px; color: #17283d; font-size: 15px; line-height: 1.55; }
+  #gagal button { width: 100%; border: 0; border-radius: 12px; padding: 13px; font-size: 15px; font-weight: 700; color: #fff; background: #123f7f; }
   #pasang .kt { width: 100%; max-width: 480px; background: #fff; border-radius: 20px 20px 0 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); box-sizing: border-box; color: #17283d; }
   #pasang h3 { margin: 0 0 4px; color: #0b2350; font-size: 18px; }
   #pasang p { margin: 0 0 12px; color: #6b7c99; font-size: 13px; }
@@ -45,9 +51,10 @@
 </style>
 </head>
 <body>
-<!-- Pembungkus My Essence REV7: hanya memuat aplikasi web resmi. Tidak ada kode atau data aplikasi di sini. -->
+<!-- Pembungkus My Essence REV8: hanya memuat aplikasi web resmi. Tidak ada kode atau data aplikasi di sini. -->
 <div id="buka"><img class="lg" src="logo.webp" alt="My Essence"><div class="tt"><i></i><i></i><i></i></div></div>
 <div id="pasang"><div class="kt"><h3>Pasang My Essence</h3><p>Aplikasi akan muncul sebagai ikon di layar utama HP Anda.</p><ol id="pasangLangkah"></ol><button type="button" id="pasangTutup">Mengerti</button></div></div>
+<div id="gagal" role="alert"><div class="kt"><h3>Aplikasi belum bisa dibuka</h3><p id="gagalKet"></p><button type="button" id="gagalUlang">Coba lagi</button></div></div>
 <iframe id="app" title="My Essence" allow="clipboard-write"></iframe>
 <script>
   (function () {
@@ -55,9 +62,35 @@
     k(); window.addEventListener('resize', k);
     var buka = document.getElementById('buka'), app = document.getElementById('app'), t0 = Date.now(), sudah = false;
     function tutup() { if (sudah) return; sudah = true; setTimeout(function () { buka.classList.add('selesai'); setTimeout(function () { buka.remove(); }, 600); }, Math.max(0, 800 - (Date.now() - t0))); }
-    app.addEventListener('load', function () { if (app.getAttribute('src')) tutup(); });
+    /* REV8: bila Google menampilkan halaman error (umumnya karena Chrome login ke lebih dari satu akun Google), buka ulang tanpa akun Google.
+       Tanda gagal: halaman selesai dimuat tetapi tidak berisi bingkai aplikasi. */
+    var ALAMAT = 'https://script.google.com/macros/s/AKfycby1K6lIqDYsF1k1u6Fh74QAo01BfP1x8Xbo5RRnevdpL30G9DT1R8FoouUBVjyRo15Z/exec';
+    var bisa = 'credentialless' in HTMLIFrameElement.prototype, hidup = false, layar = document.getElementById('gagal');
+    function catat(n) { try { if (n) localStorage.setItem('me20_tamu', String(Date.now())); else localStorage.removeItem('me20_tamu'); } catch (e) {} }
+    function pernah() { try { return Date.now() - Number(localStorage.getItem('me20_tamu') || 0) < 7 * 864e5; } catch (e) { return false; } }
+    function isi() { try { return app.contentWindow.length > 0; } catch (e) { return true; } }
+    window.addEventListener('message', function (e) { if (/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin) && e.data && e.data.me20) { hidup = true; tutup(); } });
+    function muat(tamu) {
+      var f = document.createElement('iframe'); f.id = 'app'; f.title = 'My Essence'; f.setAttribute('allow', 'clipboard-write'); if (tamu) f.credentialless = true;
+      var ke = 0; hidup = false; layar.classList.remove('on');
+      f.addEventListener('load', function () {
+        if (f !== app || hidup) return; var no = ++ke, t = Date.now();
+        (function cek() {
+          if (f !== app || no !== ke) return;
+          if (hidup || isi()) { tutup(); if (tamu) catat(1); return; }
+          if (Date.now() - t < 2500) return setTimeout(cek, 100);
+          if (!tamu && bisa && navigator.onLine !== false) return muat(true);
+          catat(0); tutup();
+          document.getElementById('gagalKet').textContent = navigator.onLine === false ? 'HP atau PC ini sedang tidak tersambung ke internet. Periksa koneksi, lalu coba lagi.' :
+            bisa ? 'Google sedang tidak bisa membuka aplikasi. Tunggu sebentar, lalu coba lagi.' : 'Browser ini kemungkinan login ke lebih dari satu akun Google. Keluar dari akun Google lain di Safari atau Chrome, sisakan satu akun saja, lalu coba lagi.';
+          layar.classList.add('on');
+        })();
+      });
+      f.src = ALAMAT; app.replaceWith(f); app = f;
+    }
+    document.getElementById('gagalUlang').onclick = function () { muat(false); };
     setTimeout(tutup, 25000);
-    app.src = 'https://script.google.com/macros/s/AKfycby1K6lIqDYsF1k1u6Fh74QAo01BfP1x8Xbo5RRnevdpL30G9DT1R8FoouUBVjyRo15Z/exec';
+    muat(bisa && pernah());
   })();
   /* REV7: di iPhone, tinggi layar yang dilaporkan lebih pendek setinggi jam/baterai; pakai tinggi layar asli saat tegak */
   (function () {
@@ -70,7 +103,7 @@
   })();
   /* REV6: jembatan dengan aplikasi (sesi login tersimpan di HP + tombol Pasang Aplikasi). Hanya menyimpan token sesi, tanpa data aplikasi. */
   (function () {
-    var app = document.getElementById('app'), tunda = null, sumber = null, asal = '*';
+    var tunda = null, sumber = null, asal = '*';
     var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     function standalone() { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; }
     function baca(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
