@@ -16,6 +16,10 @@
 <style>
   html, body { margin: 0; height: 100%; background: #0b2350; overflow: hidden; }
   iframe { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; border: 0; display: block; }
+  /* REV7: iPhone yang sudah dipasang di layar utama. Aplikasi mulai di bawah jam/baterai dan mengisi layar sampai bawah (--tinggi diisi skrip) */
+  html.ios7, html.ios7 body { height: var(--tinggi); }
+  html.ios7 iframe { position: absolute; inset: auto; left: 0; top: var(--atas); height: calc(var(--tinggi) - var(--atas) - var(--bawah)); }
+  html { --atas: env(safe-area-inset-top, 0px); --bawah: env(safe-area-inset-bottom, 0px); --tinggi: 100vh; }
   /* Layar pembuka REV5 (REV6: + simpan sesi & pasang aplikasi): biru polos + logo dengan ukuran dan posisi sama dengan layar bawaan Android (diukur dari rekaman Oppo) */
   #buka { position: fixed; inset: 0; z-index: 5; overflow: hidden; background: #0b2350; transition: opacity .45s ease; }
   #buka.selesai { opacity: 0; pointer-events: none; }
@@ -41,7 +45,7 @@
 </style>
 </head>
 <body>
-<!-- Pembungkus My Essence REV6: hanya memuat aplikasi web resmi. Tidak ada kode atau data aplikasi di sini. -->
+<!-- Pembungkus My Essence REV7: hanya memuat aplikasi web resmi. Tidak ada kode atau data aplikasi di sini. -->
 <div id="buka"><img class="lg" src="logo.webp" alt="My Essence"><div class="tt"><i></i><i></i><i></i></div></div>
 <div id="pasang"><div class="kt"><h3>Pasang My Essence</h3><p>Aplikasi akan muncul sebagai ikon di layar utama HP Anda.</p><ol id="pasangLangkah"></ol><button type="button" id="pasangTutup">Mengerti</button></div></div>
 <iframe id="app" title="My Essence" allow="clipboard-write"></iframe>
@@ -54,6 +58,15 @@
     app.addEventListener('load', function () { if (app.getAttribute('src')) tutup(); });
     setTimeout(tutup, 25000);
     app.src = 'https://script.google.com/macros/s/AKfycby1K6lIqDYsF1k1u6Fh74QAo01BfP1x8Xbo5RRnevdpL30G9DT1R8FoouUBVjyRo15Z/exec';
+  })();
+  /* REV7: di iPhone, tinggi layar yang dilaporkan lebih pendek setinggi jam/baterai; pakai tinggi layar asli saat tegak */
+  (function () {
+    var hp = /iphone|ipod/i.test(navigator.userAgent), pasang = window.navigator.standalone === true;
+    if (!hp || !pasang) return;
+    var d = document.documentElement;
+    function ukur() { var tegak = window.innerWidth === screen.width; d.style.setProperty('--tinggi', (tegak ? Math.max(screen.height, window.innerHeight) : window.innerHeight) + 'px'); }
+    d.classList.add('ios7'); ukur();
+    window.addEventListener('resize', ukur); window.addEventListener('orientationchange', function () { setTimeout(ukur, 300); }); window.addEventListener('pageshow', ukur);
   })();
   /* REV6: jembatan dengan aplikasi (sesi login tersimpan di HP + tombol Pasang Aplikasi). Hanya menyimpan token sesi, tanpa data aplikasi. */
   (function () {
